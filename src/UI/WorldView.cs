@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Godot;
 using Lattice.Ai.Agents;
 using Lattice.Core.Simulation;
@@ -13,6 +14,8 @@ namespace GameLatticeExample.UI;
 /// </summary>
 public partial class WorldView : Control
 {
+    private const float PlayerSpeed = 5f;
+
     private Vector2 _center;
     private float _scale = 18f;
     private bool _fitted;
@@ -35,7 +38,61 @@ public partial class WorldView : Control
 
     public override void _Process(double delta)
     {
+        MovePlayer(delta);
         QueueRedraw();
+    }
+
+    /// <summary>
+    /// WASD nudges the entity tagged "player" — the framework has no player
+    /// controller (that's the host's job), so this writes Position directly,
+    /// the same way a real game's character controller would feed the sim.
+    /// </summary>
+    private void MovePlayer(double delta)
+    {
+        var session = LatticeRuntime.Instance?.Session;
+        if (session is null || GetViewport().GuiGetFocusOwner() is LineEdit or TextEdit)
+        {
+            return;
+        }
+
+        var direction = Vector2.Zero;
+        if (Input.IsPhysicalKeyPressed(Key.W))
+        {
+            direction.Y -= 1;
+        }
+
+        if (Input.IsPhysicalKeyPressed(Key.S))
+        {
+            direction.Y += 1;
+        }
+
+        if (Input.IsPhysicalKeyPressed(Key.A))
+        {
+            direction.X -= 1;
+        }
+
+        if (Input.IsPhysicalKeyPressed(Key.D))
+        {
+            direction.X += 1;
+        }
+
+        if (direction == Vector2.Zero)
+        {
+            return;
+        }
+
+        foreach (var entity in session.World.All)
+        {
+            if (!entity.Tags.Contains("player"))
+            {
+                continue;
+            }
+
+            var step = direction.Normalized() * PlayerSpeed * (float)delta;
+            entity.Position = new System.Numerics.Vector3(
+                entity.Position.X + step.X, entity.Position.Y, entity.Position.Z + step.Y);
+            break;
+        }
     }
 
     public override void _GuiInput(InputEvent @event)
@@ -107,7 +164,7 @@ public partial class WorldView : Control
         }
 
         DrawString(font, new Vector2(10, 20),
-            $"{session.World.Count} entities — click to inspect, wheel zooms, right-drag pans",
+            $"{session.World.Count} entities — click to inspect (again to cycle a stack), WASD moves the player, wheel zooms, right-drag pans",
             fontSize: 12, modulate: new Color(1, 1, 1, 0.35f));
     }
 
@@ -157,16 +214,26 @@ public partial class WorldView : Control
     private void SelectAt(Vector2 screen)
     {
         var session = LatticeRuntime.Instance.Session;
-        Entity? best = null;
-        var bestDistance = 18f;
+        var hits = new List<(Entity Entity, float Distance)>();
         foreach (var entity in session.World.All)
         {
             var distance = ToScreen(entity.Position).DistanceTo(screen);
-            if (distance < bestDistance)
+            if (distance < 18f)
             {
-                best = entity;
-                bestDistance = distance;
+                hits.Add((entity, distance));
             }
+        }
+
+        hits.Sort((a, b) => a.Distance.CompareTo(b.Distance));
+
+        // Entities can stack (the guard chases the player and stands on them);
+        // clicking again cycles through everything under the cursor so nothing
+        // is ever unselectable.
+        Entity? best = null;
+        if (hits.Count > 0)
+        {
+            var current = hits.FindIndex(h => h.Entity.InstanceId == SelectedId);
+            best = hits[current >= 0 ? (current + 1) % hits.Count : 0].Entity;
         }
 
         SelectedId = best?.InstanceId;

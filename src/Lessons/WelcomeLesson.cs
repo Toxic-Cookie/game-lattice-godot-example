@@ -40,6 +40,9 @@ public sealed class WelcomeLesson : Lesson
         body.AddChild(Ui.TryItBox(
             "The map on the right is the live simulation. [b]Click the Guard[/b] (yellow dot) and look at "
             + "the Inspector below the map: stats, tags, and an AI brain are all running for it right now. "
+            + "The guard's profile lists [code]player[/code] under [code]hostileTags[/code], so it will hunt "
+            + "you down — [b]WASD[/b] moves you, and if it catches you, clicking the pile again cycles "
+            + "through whoever is stacked there. "
             + "Then watch the Console at the bottom — that's the event bus, the only way systems talk to "
             + "each other in Game Lattice. Press [b]8x[/b] in the header and watch events flow."));
 
