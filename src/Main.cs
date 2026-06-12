@@ -109,10 +109,10 @@ public partial class Main : Control
 
         split.AddChild(BuildSidebar());
 
-        var right = new VSplitContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SplitOffset = 520 };
+        var right = new VSplitContainer { SizeFlagsHorizontal = SizeFlags.ExpandFill, SplitOffsets = [520] };
         split.AddChild(right);
 
-        var middle = new HSplitContainer { SizeFlagsVertical = SizeFlags.ExpandFill, SplitOffset = 660 };
+        var middle = new HSplitContainer { SizeFlagsVertical = SizeFlags.ExpandFill, SplitOffsets = [660] };
         right.AddChild(middle);
 
         _lessonScroll = new ScrollContainer
