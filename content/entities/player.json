@@ -1,0 +1,17 @@
+{
+  "id": "entity_player",
+  "type": "entity",
+  "description": "The player avatar.",
+  "name": "Player",
+  "tags": ["player"],
+  "stats": {
+    "stat_con": 4,
+    "stat_str": 8,
+    "stat_int": 5,
+    "stat_cha": 10
+  },
+  "items": {
+    "item_gold": 30,
+    "item_iron_sword": 1
+  }
+}

@@ -1,0 +1,52 @@
+[
+  {
+    "id": "entity_guard",
+    "type": "entity",
+    "description": "Patrolling guard (profile_guard: schedule brain).",
+    "name": "Guard",
+    "tags": ["guard", "npc"],
+    "stats": { "stat_con": 5, "stat_str": 6 }
+  },
+  {
+    "id": "entity_patron",
+    "type": "entity",
+    "description": "Tavern patron (profile_patron: needs + behavior tree). Low Charisma: pays full price.",
+    "name": "Patron",
+    "tags": ["patron", "npc"],
+    "stats": { "stat_con": 3, "stat_cha": 2 },
+    "items": { "item_gold": 20 }
+  },
+  {
+    "id": "entity_innkeeper",
+    "type": "entity",
+    "description": "Wolf's Rest innkeeper (profile_innkeeper): bartender by day, sweeper at dusk, asleep at night; quest giver and shopkeeper.",
+    "name": "Innkeeper",
+    "tags": ["innkeeper", "npc"],
+    "stats": { "stat_con": 4, "stat_cha": 6 },
+    "items": { "item_gold": 100 }
+  },
+  {
+    "id": "entity_forager",
+    "type": "entity",
+    "description": "HTN forager (profile_forager): berry run with a threat-hiding method.",
+    "name": "Forager",
+    "tags": ["forager", "npc"],
+    "stats": { "stat_con": 3 }
+  },
+  {
+    "id": "entity_beast",
+    "type": "entity",
+    "description": "Herd animal (profile_beast: role-aware FSM, collective-spawned).",
+    "name": "Beast",
+    "tags": ["beast", "critter"],
+    "stats": { "stat_con": 2 }
+  },
+  {
+    "id": "entity_rat",
+    "type": "entity",
+    "description": "Skittish rat (profile_rat: two-state FSM brain).",
+    "name": "Rat",
+    "tags": ["rat", "critter"],
+    "stats": { "stat_con": 1 }
+  }
+]

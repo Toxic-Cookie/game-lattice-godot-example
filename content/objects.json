@@ -1,0 +1,58 @@
+[
+  {
+    "id": "entity_chest",
+    "type": "entity",
+    "name": "Old Chest",
+    "tags": ["object"]
+  },
+  {
+    "id": "so_attack_node",
+    "type": "smartobject",
+    "entity": "entity_attack_node",
+    "name": "Attack Position",
+    "description": "GOAP-plannable tactical node; maxUsers 1 makes reservation the flanking coordinator.",
+    "maxUsers": 1,
+    "interactions": [],
+    "approachOffset": [0, 0, 0],
+    "animation": "aim",
+    "aiEffects": { "in_attack_position": true }
+  },
+  {
+    "id": "so_poison_trap",
+    "type": "smartobject",
+    "entity": "entity_trap",
+    "name": "Poison Trap",
+    "description": "Stepping on the plate envenoms the actor — statuses, interactions, and events composing (plan/07 §2).",
+    "maxUsers": 99,
+    "interactions": [
+      {
+        "verb": "step",
+        "effects": [
+          { "type": "ApplyStatus", "status": "status_poison" },
+          { "type": "PublishEvent", "event": "Trap.Triggered" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "so_chest",
+    "type": "smartobject",
+    "entity": "entity_chest",
+    "name": "Old Chest",
+    "description": "One-time gold cache; opening is gated on a world flag.",
+    "maxUsers": 1,
+    "interactions": [
+      {
+        "verb": "open",
+        "conditions": [
+          { "type": "Not", "condition": { "type": "FlagEquals", "flag": "chest_looted", "value": true } }
+        ],
+        "effects": [
+          { "type": "GiveItem", "item": "item_gold", "amount": "2d6" },
+          { "type": "SetFlag", "flag": "chest_looted", "value": true },
+          { "type": "PublishEvent", "event": "UI.OpenChest" }
+        ]
+      }
+    ]
+  }
+]

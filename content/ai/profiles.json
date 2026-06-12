@@ -1,0 +1,135 @@
+[
+  {
+    "id": "profile_guard",
+    "type": "agent",
+    "description": "Deliberative guard: Half-Life schedules, sharp eyes, decent ears.",
+    "entities": ["entity_guard"],
+    "brain": "schedules",
+    "schedules": ["schedule_scold", "schedule_combat", "schedule_investigate", "schedule_search", "schedule_sleep", "schedule_patrol"],
+    "conditions": "conditions_default",
+    "metaSensors": ["metasensor_poke"],
+    "flagConditions": { "IS_NIGHT": "is_night" },
+    "hostileTags": ["player"],
+    "sensors": [
+      { "kind": "visual", "range": 12, "fov": 140, "sensitivity": 0.9 },
+      { "kind": "auditory", "range": 10 }
+    ],
+    "walkSpeed": 2.0,
+    "runSpeed": 4.5,
+    "alertDecaySeconds": 4.0,
+    "patrolPoints": [[6, 0, 6], [6, 0, -6], [-6, 0, -6], [-6, 0, 6]]
+  },
+  {
+    "id": "profile_innkeeper",
+    "type": "agent",
+    "description": "The Wolf's Rest innkeeper: tends bar by day, sweeps at dusk, sleeps at night — the whole routine is day-phase flags feeding schedule gates.",
+    "entities": ["entity_innkeeper"],
+    "brain": "schedules",
+    "schedules": ["schedule_innkeeper_scold", "schedule_innkeeper_bed", "schedule_innkeeper_sweep", "schedule_tend_bar"],
+    "conditions": "conditions_default",
+    "metaSensors": ["metasensor_lookaway"],
+    "flagConditions": { "IS_NIGHT": "is_night", "IS_DUSK": "is_dusk" },
+    "hostileTags": ["wolf"],
+    "sensors": [
+      { "kind": "visual", "range": 8, "fov": 360, "sensitivity": 0.7 },
+      { "kind": "auditory", "range": 8 }
+    ],
+    "walkSpeed": 1.6,
+    "runSpeed": 3.0,
+    "alertDecaySeconds": 3.0
+  },
+  {
+    "id": "profile_patron",
+    "type": "agent",
+    "description": "Tavern patron: needs-driven utility selection inside a behavior tree (M4b).",
+    "entities": ["entity_patron"],
+    "brain": "bt",
+    "behaviorTree": "bt_patron",
+    "thinkInterval": 0.1,
+    "conditions": "conditions_default",
+    "needs": ["need_thirst", "need_rest", "need_social"],
+    "activities": ["activity_drink", "activity_rest", "activity_chat"],
+    "hostileTags": ["wolf"],
+    "sensors": [
+      { "kind": "visual", "range": 6, "fov": 360, "sensitivity": 0.6 },
+      { "kind": "auditory", "range": 8 }
+    ],
+    "walkSpeed": 1.6,
+    "runSpeed": 3.2,
+    "alertDecaySeconds": 3.0
+  },
+  {
+    "id": "profile_forager",
+    "type": "agent",
+    "description": "HTN villager (M4d): the root compound's method order is the whole personality.",
+    "entities": ["entity_forager"],
+    "brain": "htn",
+    "rootTask": "htn_forage",
+    "htnInterrupt": ["THREAT_KNOWN", "CAN_SEE_ENEMY"],
+    "conditions": "conditions_default",
+    "hostileTags": ["wolf"],
+    "sensors": [
+      { "kind": "visual", "range": 8, "fov": 360, "sensitivity": 0.6 }
+    ],
+    "walkSpeed": 1.8,
+    "runSpeed": 3.6,
+    "alertDecaySeconds": 3.0,
+    "replanCooldown": 0.5
+  },
+  {
+    "id": "profile_beast",
+    "type": "agent",
+    "description": "Herd member (M4d): role and alerts arrive only via the group blackboard.",
+    "entities": ["entity_beast"],
+    "brain": "fsm",
+    "fsmBrain": "fsmbrain_beast",
+    "conditions": "conditions_default",
+    "passport": "herd_beast",
+    "hostileTags": ["player", "wolf"],
+    "sensors": [
+      { "kind": "visual", "range": 7, "fov": 360, "sensitivity": 0.6 },
+      { "kind": "auditory", "range": 9 }
+    ],
+    "walkSpeed": 1.4,
+    "runSpeed": 3.8,
+    "alertDecaySeconds": 3.0
+  },
+  {
+    "id": "profile_soldier",
+    "type": "agent",
+    "description": "GOAP soldier (M4c): goals + action subset + cost profile = the whole personality.",
+    "entities": ["entity_soldier"],
+    "brain": "goap",
+    "conditions": "conditions_default",
+    "goals": ["goal_eliminate_intruder", "goal_survive"],
+    "actions": ["action_open_fire", "action_reload", "action_retreat"],
+    "costProfile": "costprofile_brave",
+    "initialBeliefs": { "weapon_loaded": true },
+    "hostileTags": ["intruder"],
+    "sensors": [
+      { "kind": "visual", "range": 14, "fov": 360, "sensitivity": 0.9 },
+      { "kind": "auditory", "range": 12 }
+    ],
+    "walkSpeed": 2.2,
+    "runSpeed": 4.5,
+    "alertDecaySeconds": 4.0,
+    "replanCooldown": 0.5,
+    "goalHysteresis": 5.0
+  },
+  {
+    "id": "profile_rat",
+    "type": "agent",
+    "description": "Rat-tier critter: two-state FSM, dim eyes, zero planner overhead (the F.E.A.R. lesson).",
+    "entities": ["entity_rat"],
+    "brain": "fsm",
+    "fsmBrain": "fsmbrain_rat",
+    "conditions": "conditions_default",
+    "hostileTags": ["player", "guard"],
+    "sensors": [
+      { "kind": "visual", "range": 6, "sensitivity": 0.5 }
+    ],
+    "walkSpeed": 1.2,
+    "runSpeed": 3.5,
+    "alertDecaySeconds": 2.0
+  }
+]
