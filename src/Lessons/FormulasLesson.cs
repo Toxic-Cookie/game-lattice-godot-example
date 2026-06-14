@@ -81,7 +81,14 @@ public sealed class FormulasLesson : Lesson
 
         try
         {
-            var value = Session.Formulas.Evaluate(formula, Player());
+            // The context chain the blurb promises: entity stat keys first, then
+            // global flags + clock (Hour/Day/Season, wolves_killed, is_night live
+            // in Session.Flags, not on the entity). First context to resolve wins.
+            var flags = new BlackboardFormulaContext(Session.Flags);
+            IFormulaContext context = Player() is { } player
+                ? new CompositeFormulaContext(player, flags)
+                : flags;
+            var value = Session.Formulas.Evaluate(formula, context);
             _result.Text = $"[code]{Ui.EscapeBb(formula)}[/code]  =  "
                 + Ui.Colored($"[b]{value}[/b]", Ui.Accent);
         }

@@ -46,7 +46,7 @@ public sealed class AiLesson : Lesson
         body.AddChild(card);
 
         body.AddChild(Ui.Row(
-            Ui.ActionButton("Poke the innkeeper", Poke),
+            Ui.ActionButton("Look away from the innkeeper", LookAway),
             Ui.ActionButton("Make a noise at the door", Noise),
             Ui.ActionButton("Wolf in the tavern!", () => Session.World.Spawn("entity_wolf", new Vector3(3, 0, 3)))));
 
@@ -55,9 +55,10 @@ public sealed class AiLesson : Lesson
             + "priority among those whose conditions hold ([code]tend_bar[/code] by day, [code]bed[/code] when "
             + "[code]IS_NIGHT[/code]). Now [b]spawn the wolf[/b]: [code]CAN_SEE_ENEMY[/code] lights up, the "
             + "schedule's [code]interrupt[/code] list fires, and the routine yields to threat handling. "
-            + "Then [b]poke the innkeeper three times fast[/b] — a [i]meta-sensor[/i] "
-            + "([code]metasensor_lookaway[/code] family) is watching your event pattern and turns annoyance "
-            + "into a condition bit the brain can react to."));
+            + "Then [b]look away from the innkeeper twice[/b] (within 30s) — the [i]meta-sensor[/i] "
+            + "[code]metasensor_lookaway[/code] watches your [code]Player.LookedAway[/code] events, sets the "
+            + "[code]ANNOYED[/code] condition bit, and [code]schedule_innkeeper_scold[/code] outranks tending "
+            + "the bar so she breaks off and snaps at you."));
 
         body.AddChild(Ui.Para(
             "[b]Make a noise[/b] sends a [code]Stimulus.Sound[/code] event — auditory sensors in range hear it "
@@ -131,11 +132,14 @@ public sealed class AiLesson : Lesson
         }
     }
 
-    private void Poke()
+    // Each click is one Player.LookedAway; metasensor_lookaway sets ANNOYED on the
+    // innkeeper at threshold 2 within its 30s window — so it takes two clicks, exactly
+    // the pattern the meta-sensor (and schedule_innkeeper_scold) is authored to catch.
+    private void LookAway()
     {
         if (FirstOf("entity_innkeeper") is { } innkeeper)
         {
-            Session.Events.Publish("Player.Poked", EventPayload.Of(("agentId", innkeeper.InstanceId)));
+            Session.Events.Publish("Player.LookedAway", EventPayload.Of(("agentId", innkeeper.InstanceId)));
             Session.Events.DispatchPending();
         }
     }
